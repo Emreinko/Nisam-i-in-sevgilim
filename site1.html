@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Sevgili İçin</title>
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(90deg,#ffa3b1,#ff6f91,#ff9aa2);
+    perspective:1500px;
+    overflow:hidden;
+    font-family:Arial, sans-serif;
+}
+
+.scene{
+    width:850px;
+    height:420px;
+    position:relative;
+    transition:opacity 1.5s ease, transform 1.5s ease;
+}
+
+/* Kart kaybolma efekti */
+.fade-out{
+    opacity:0;
+    transform:scale(0.9);
+}
+
+/* KART */
+.card{
+    width:100%;
+    height:100%;
+    display:flex;
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 20px 40px rgba(0,0,0,0.3);
+    background:white;
+    position:absolute;
+    z-index:1;
+}
+
+.left{width:50%;background:#1565c0;}
+.left img{width:100%;height:100%;object-fit:cover;}
+
+.right{
+    width:50%;
+    background:#cfe9f6;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:40px;
+}
+
+.text{color:#0d47a1;margin:8px 0;font-size:18px;}
+
+.main-btn{
+    margin-top:20px;
+    padding:12px 26px;
+    border:none;
+    border-radius:8px;
+    background:#ffe4ec;
+    color:#1565c0;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.choices{
+    display:none;
+    margin-top:15px;
+    gap:20px;
+}
+.btn{
+    padding:10px 22px;
+    border:none;
+    border-radius:6px;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    position:relative;
+}
+.yes{background:#2e7d32;}
+.no{background:#c62828;}
+
+/* Kapak */
+.door{
+    position:absolute;
+    width:50%;
+    height:100%;
+    background:#ff8fab;
+    top:0;
+    z-index:2;
+    transform-style:preserve-3d;
+}
+.left-door{left:0;transform-origin:left;animation:openLeft 2s ease forwards;}
+.right-door{right:0;transform-origin:right;animation:openRight 2s ease forwards;}
+@keyframes openLeft{to{transform:rotateY(-110deg);}}
+@keyframes openRight{to{transform:rotateY(110deg);}}
+
+/* Evet mesaj */
+.thanks{
+    position:fixed;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:30px;
+    font-weight:bold;
+    color:white;
+    text-shadow:0 0 15px #ff4081;
+    opacity:0;
+}
+.moveUp{animation:rise 2.5s ease forwards;}
+@keyframes rise{
+    0%{top:55%;opacity:0;}
+    30%{opacity:1;}
+    100%{top:5%;opacity:1;}
+}
+
+/* Kalpler */
+.heart{
+    position:fixed;
+    font-size:22px;
+    animation:float 4s linear forwards;
+}
+@keyframes float{
+    0%{transform:translateY(0) scale(1);opacity:1;}
+    100%{transform:translateY(-120vh) scale(1.8);opacity:0;}
+}
+
+/* 💔 Hayır sahnesi */
+.no-scene{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(180deg,#1a237e,#0d47a1,#000);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    color:white;
+    font-size:26px;
+    text-align:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 1s ease;
+    overflow:hidden;
+}
+.show-no{opacity:1;pointer-events:auto;}
+
+/* 🌧️ Yağmur */
+.rain{
+    position:absolute;
+    width:2px;
+    height:18px;
+    background:rgba(255,255,255,0.6);
+    top:-20px;
+    animation:rainFall linear infinite;
+}
+@keyframes rainFall{
+    to{ transform:translateY(110vh); }
+}
+</style>
+</head>
+<body>
+
+<div class="scene" id="scene">
+    <div class="card">
+        <div class="left"><img src="fotoğraf.jpg"></div>
+        <div class="right">
+            <div class="text">Seni çok seviyorum, hatamın farkındayım.</div>
+            <div class="text">Beni affettiğin için teşekkür ederim.</div>
+            <div class="text">Birkez daha denemeye var mısın?</div>
+
+            <button class="main-btn" onclick="showChoices()">Teklifimi Kabul Eder misin? 😊</button>
+
+            <div class="choices" id="choices">
+                <button class="btn yes" onclick="loveExplosion()">Evet 💚</button>
+                <button class="btn no" id="noBtn">Hayır ❤️</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="door left-door"></div>
+    <div class="door right-door"></div>
+</div>
+
+<div class="thanks" id="thanksMsg">Teşekkür ederim balım ❤️</div>
+
+<div class="no-scene" id="noScene">
+    <div>💔 Yine de seni sevmeye devam edeceğim...</div>
+    <div style="font-size:18px;margin-top:15px;">Ama bu kalp hep sende kalacak.</div>
+</div>
+
+<script>
+function showChoices(){
+    document.getElementById("choices").style.display="flex";
+}
+
+const noBtn=document.getElementById("noBtn");
+let escapeCount=0;
+
+noBtn.addEventListener("mouseenter",()=>{
+    if(escapeCount<6){
+        const x=Math.random()*250-125;
+        const y=Math.random()*120-60;
+        noBtn.style.transform=`translate(${x}px,${y}px)`;
+        escapeCount++;
+    }
+});
+
+function createRain(){
+    for(let i=0;i<120;i++){
+        const drop=document.createElement("div");
+        drop.className="rain";
+        drop.style.left=Math.random()*100+"vw";
+        drop.style.animationDuration=(Math.random()*1+0.7)+"s";
+        drop.style.animationDelay=Math.random()*2+"s";
+        document.getElementById("noScene").appendChild(drop);
+    }
+}
+
+/* Hayır finali */
+noBtn.addEventListener("click",()=>{
+    if(escapeCount>=6){
+        document.getElementById("noScene").classList.add("show-no");
+        createRain();
+
+        // Kart kaybolsun
+        setTimeout(()=>{
+            document.getElementById("scene").classList.add("fade-out");
+        }, 500);
+    }
+});
+
+function loveExplosion(){
+    const msg=document.getElementById("thanksMsg");
+    msg.classList.add("moveUp");
+
+    for(let i=0;i<80;i++){
+        let heart=document.createElement("div");
+        heart.className="heart";
+        heart.innerHTML="💖";
+        heart.style.left=Math.random()*100+"vw";
+        heart.style.top="90vh";
+        heart.style.animationDuration=(Math.random()*2+3)+"s";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),4000);
+    }
+}
+</script>
+
+</body>
+</html>
